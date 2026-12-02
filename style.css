@@ -9,6 +9,7 @@
   --copy: #16a34a;
   --copy-clear: #ea580c;
   --hidden: #dc2626;
+  --author: #16a34a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -22,6 +23,7 @@
     --copy: #15803d;
     --copy-clear: #c2410c;
     --hidden: #f87171;
+    --author: #4ade80;
   }
 }
 
@@ -135,7 +137,7 @@ main {
 }
 .er-items input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .er-items .label { flex: 1; }
-.er-items .er-section {
+.er-items .er-section, .er-author {
   margin: 14px 0 4px;
   padding-bottom: 4px;
   font-size: 0.8rem;
@@ -146,6 +148,12 @@ main {
   border-bottom: 2px solid var(--accent);
 }
 .er-items .er-section:first-child { margin-top: 6px; }
+.er-author { margin: 18px 0 10px; color: var(--author); border-bottom-color: var(--author); }
+.er-items .er-section.collapsible { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
+.er-items .er-section.collapsible:hover { opacity: 0.85; }
+.er-items .er-section .chev { display: inline-block; transition: transform 0.15s; }
+.er-items .er-section.open .chev { transform: rotate(90deg); }
+.er-items .er-section.red { color: var(--hidden); border-bottom-color: var(--hidden); }
 .er-items .er-group { margin: 10px 0 0; padding: 4px 4px; font-size: 0.85rem; font-weight: 700; color: var(--text); }
 .er-items .level-1 label { padding-left: 16px; }
 /* fill-in items look like the Name / Bio fields: label on top, full-width box below */
@@ -165,6 +173,21 @@ main {
 .er-items .er-inline label { flex-direction: row; align-items: center; gap: 12px; }
 .er-items .er-inline input { width: 140px; flex: 0 0 auto; }
 .er-items .er-inline .label { flex: 0 0 auto; }
+.er-items .er-heading { padding: 10px 4px 0 16px; font-size: 0.9rem; color: var(--text); }
+.er-items .level-2.er-field label { padding-left: 44px; }
+.er-items .er-pair { display: flex; gap: 8px; }
+.er-items .er-pair select {
+  flex: 0 0 90px;
+  padding: 8px 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.er-items .er-pair input { flex: 1; }
+.er-items .ask { font-size: 0.85rem; color: var(--muted); }
+.er-items li[hidden] { display: none; }
 .er-items .level-2 label { padding-left: 44px; font-size: 0.95em; }
 .er-items .tf { font-family: Consolas, monospace; font-size: 0.85rem; color: var(--muted); }
 .er-items .tf.true { color: var(--copy); font-weight: 700; }
@@ -217,6 +240,7 @@ main {
   font-family: Arial, sans-serif;
   font-size: 9.5pt;
 }
+.print-sheet .ps-item.ps-head .ps-value { display: none; }
 .print-sheet .ps-item.level-1 .ps-label { padding-left: 8pt; }
 .print-sheet .ps-item.level-2 .ps-label { padding-left: 22pt; }
 .print-sheet .ps-sig { margin-top: 28pt; width: 60%; break-inside: avoid; }
