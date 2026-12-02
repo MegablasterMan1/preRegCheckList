@@ -89,6 +89,27 @@ main {
 }
 .menu-item:hover { background: var(--bg); border-color: var(--border); }
 .title { text-align: center; margin-bottom: 20px; }
+
+.tabs { display: flex; gap: 4px; margin: -4px 0 20px; border-bottom: 1px solid var(--border); }
+.tab {
+  flex: 1;
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+}
+.tab:hover { color: var(--accent); }
+.tab.active {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--card);
+  border-color: var(--border);
+  border-bottom-color: var(--card);
+}
+.tab-panel[hidden] { display: none; }
+.placeholder { margin: 32px 0; text-align: center; color: var(--muted); font-style: italic; }
 h1 { margin: 0; font-size: 1.5rem; }
 .byline { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 

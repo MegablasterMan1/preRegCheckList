@@ -374,5 +374,23 @@ document.getElementById("add").addEventListener("click", addBox);
   el.addEventListener("keydown", (e) => { if (e.key === "Enter") addBox(); })
 );
 
+// ---------- tabs ----------
+const tabs = document.querySelectorAll(".tab");
+function showTab(name) {
+  if (!document.getElementById(`tab-${name}`)) name = "checklist";
+  tabs.forEach((t) => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", on);
+    document.getElementById(`tab-${t.dataset.tab}`).hidden = !on;
+  });
+  // the ⋯ hidden-items menu only belongs to the checklist
+  document.querySelector(".toolbar").style.visibility = name === "checklist" ? "" : "hidden";
+  hiddenMenu.hidden = true;
+  save("tab", name);
+}
+tabs.forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
+showTab(load("tab", "checklist"));
+
 setSide(initialsSide);
 render();

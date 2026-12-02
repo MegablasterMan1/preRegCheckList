@@ -25,6 +25,12 @@
       <p class="byline">A Mega Tech &amp; Software Product</p>
     </header>
 
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="checklist">Checklist</button>
+      <button type="button" class="tab" role="tab" data-tab="page2">Page 2</button>
+    </nav>
+
+    <div id="tab-checklist" class="tab-panel" role="tabpanel">
     <div id="list"></div>
 
     <section class="add-box">
@@ -64,6 +70,11 @@
       </div>
       <p id="status" class="status" aria-live="polite"></p>
     </section>
+    </div>
+
+    <div id="tab-page2" class="tab-panel" role="tabpanel" hidden>
+      <p class="placeholder">New page coming soon.</p>
+    </div>
   </main>
   <script src="app.js"></script>
 </body>
