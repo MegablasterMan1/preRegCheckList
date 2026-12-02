@@ -382,246 +382,248 @@ document.getElementById("add").addEventListener("click", addBox);
 //   text, date (##/##/####), phone (###-###-####), ssn (###-##-####),
 //   employment (Full/Part dropdown + text), heading (a label over its sub-items)
 // `ask` adds a question before TRUE/FALSE; `subWhenFalse` shows sub-items only while FALSE.
-const ER_LIST = [
-  { section: "Basic Information", red: true, groups: [
-    { items: [
-      { label: "Legal Name", type: "text" },
-      { label: "Date of Birth", type: "date" },
-      { label: "Phone Number", type: "phone" },
-      { label: "Address", type: "text" },
-    ] },
-    { items: ["Guarantor Information (Minor)", "Insurance (Card)"] },
-  ] },
-  { section: "Elective Information", collapsible: true, groups: [
-    { items: [
-      { label: "SSN", type: "ssn" },
-      { label: "Email Address", type: "text" },
-      { label: "Language", type: "text" },
-      { label: "Marital Status", type: "text" },
-      { label: "Religious Preference", type: "text" },
-      { label: "Ethnicity", type: "text" },
-      { label: "Emergency Contact", type: "heading", sub: [
-        { label: "Name", type: "text" },
-        { label: "Relationship", type: "text" },
-        { label: "Phone #", type: "phone" },
-      ] },
-      { label: "Employment", type: "employment" },
-    ] },
-    { name: "Insurance", items: [
-      "INS Card",
-      { label: "Subscriber Information", ask: "Self?", subWhenFalse: true, sub: [
-        { label: "Name", type: "text" },
-        { label: "Relationship", type: "text" },
-        { label: "Address", type: "text" },
-        { label: "Phone #", type: "phone" },
-        { label: "Employment", type: "text" },
-        { label: "Date of Birth", type: "date" },
-      ] },
-    ] },
-    { name: "Minors", items: ["Legal Guardian (Guarantor)"] },
-  ] },
-];
-const erDate = document.getElementById("er-date");
-const erInitials = document.getElementById("er-initials");
-const erItemsEl = document.getElementById("er-items");
-const printSheet = document.getElementById("print-sheet");
 
-// today's date in the yyyy-mm-dd form a date field uses
-function todayISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+//COMMENTED OUT CODE (USED DURING INVESTIGATION)!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+// const ER_LIST = [
+//   { section: "Basic Information", red: true, groups: [
+//     { items: [
+//       { label: "Legal Name", type: "text" },
+//       { label: "Date of Birth", type: "date" },
+//       { label: "Phone Number", type: "phone" },
+//       { label: "Address", type: "text" },
+//     ] },
+//     { items: ["Guarantor Information (Minor)", "Insurance (Card)"] },
+//   ] },
+//   { section: "Elective Information", collapsible: true, groups: [
+//     { items: [
+//       { label: "SSN", type: "ssn" },
+//       { label: "Email Address", type: "text" },
+//       { label: "Language", type: "text" },
+//       { label: "Marital Status", type: "text" },
+//       { label: "Religious Preference", type: "text" },
+//       { label: "Ethnicity", type: "text" },
+//       { label: "Emergency Contact", type: "heading", sub: [
+//         { label: "Name", type: "text" },
+//         { label: "Relationship", type: "text" },
+//         { label: "Phone #", type: "phone" },
+//       ] },
+//       { label: "Employment", type: "employment" },
+//     ] },
+//     { name: "Insurance", items: [
+//       "INS Card",
+//       { label: "Subscriber Information", ask: "Self?", subWhenFalse: true, sub: [
+//         { label: "Name", type: "text" },
+//         { label: "Relationship", type: "text" },
+//         { label: "Address", type: "text" },
+//         { label: "Phone #", type: "phone" },
+//         { label: "Employment", type: "text" },
+//         { label: "Date of Birth", type: "date" },
+//       ] },
+//     ] },
+//     { name: "Minors", items: ["Legal Guardian (Guarantor)"] },
+//   ] },
+// ];
+// const erDate = document.getElementById("er-date");
+// const erInitials = document.getElementById("er-initials");
+// const erItemsEl = document.getElementById("er-items");
+// const printSheet = document.getElementById("print-sheet");
 
-// keep only digits and add the separators:
-// date ##/##/####, phone ###-###-####, ssn ###-##-####
-const MASKS = {
-  date: { sizes: [2, 2, 4], sep: "/", placeholder: "MM/DD/YYYY", mode: "numeric" },
-  phone: { sizes: [3, 3, 4], sep: "-", placeholder: "###-###-####", mode: "tel" },
-  ssn: { sizes: [3, 2, 4], sep: "-", placeholder: "###-##-####", mode: "numeric" },
-};
-function formatDigits(value, type) {
-  const { sizes, sep } = MASKS[type];
-  let d = value.replace(/\D/g, "");
-  const parts = [];
-  sizes.forEach((n) => { if (d) { parts.push(d.slice(0, n)); d = d.slice(n); } });
-  return parts.join(sep);
-}
+// // today's date in the yyyy-mm-dd form a date field uses
+// function todayISO() {
+//   const d = new Date();
+//   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// }
 
-// Flatten the list into rows: section headings, group headings and items
-// (level 1 = item, level 2 = sub-item). Each item row keeps its checkbox.
-const erRows = [];
-ER_LIST.forEach((s) => {
-  const sec = { kind: "section", label: s.section, red: s.red, collapsible: s.collapsible, collapsed: !!s.collapsible };
-  erRows.push(sec);
-  const push = (row) => { row.section = sec; erRows.push(row); };
-  s.groups.forEach((g) => {
-    push({ kind: "group", label: g.name || "" });
-    g.items.forEach((it) => {
-      const item = typeof it === "string" ? { label: it } : it;
-      const parent = { kind: "item", label: item.label, level: 1, type: item.type, ask: item.ask };
-      push(parent);
-      (item.sub || []).forEach((sub) => {
-        const si = typeof sub === "string" ? { label: sub } : sub;
-        push({ kind: "item", label: si.label, level: 2, type: si.type,
-          showIfFalse: item.subWhenFalse ? parent : null });
-      });
-    });
-  });
-});
+// // keep only digits and add the separators:
+// // date ##/##/####, phone ###-###-####, ssn ###-##-####
+// const MASKS = {
+//   date: { sizes: [2, 2, 4], sep: "/", placeholder: "MM/DD/YYYY", mode: "numeric" },
+//   phone: { sizes: [3, 3, 4], sep: "-", placeholder: "###-###-####", mode: "tel" },
+//   ssn: { sizes: [3, 2, 4], sep: "-", placeholder: "###-##-####", mode: "numeric" },
+// };
+// function formatDigits(value, type) {
+//   const { sizes, sep } = MASKS[type];
+//   let d = value.replace(/\D/g, "");
+//   const parts = [];
+//   sizes.forEach((n) => { if (d) { parts.push(d.slice(0, n)); d = d.slice(n); } });
+//   return parts.join(sep);
+// }
 
-// draw the rows: headings, fill-in fields, and checkboxes that read TRUE / FALSE
-const INLINE_TYPES = ["date", "phone", "ssn"];
-erRows.forEach((row) => {
-  const li = document.createElement("li");
-  row.li = li;
-  if (row.kind === "group" && !row.label) return; // unnamed group: no heading
-  if (row.kind === "section" && row.collapsible) {
-    // click (or Enter / Space) to open or close this section
-    li.className = `er-section collapsible${row.red ? " red" : ""}`;
-    li.innerHTML = `<span class="chev">▸</span><span></span>`;
-    li.lastChild.textContent = row.label;
-    li.tabIndex = 0;
-    li.setAttribute("role", "button");
-    const toggle = () => { row.collapsed = !row.collapsed; updateRows(); };
-    li.onclick = toggle;
-    li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
-  } else if (row.kind !== "item") {
-    li.className = `er-${row.kind}${row.red ? " red" : ""}`;
-    li.textContent = row.label;
-  } else if (row.type === "heading") {
-    // label only; its sub-items sit under it
-    li.className = `er-item er-heading level-${row.level}`;
-    li.textContent = row.label;
-  } else if (row.type === "employment") {
-    // Full / Part dropdown + text
-    li.className = `er-item er-field level-${row.level}`;
-    li.innerHTML = `<label><span class="label"></span><span class="er-pair"><select><option value="">—</option><option>Full</option><option>Part</option></select><input type="text" placeholder="Employer"></span></label>`;
-    li.querySelector(".label").textContent = row.label;
-    row.select = li.querySelector("select");
-    row.input = li.querySelector("input");
-  } else if (row.type) {
-    // fill-in field (text / date / phone / ssn)
-    li.className = `er-item er-field level-${row.level}${INLINE_TYPES.includes(row.type) ? " er-inline" : ""}`;
-    li.innerHTML = `<label><span class="label"></span><input type="text"></label>`;
-    li.querySelector(".label").textContent = row.label;
-    const inp = li.querySelector("input");
-    const mask = MASKS[row.type];
-    if (mask) {
-      inp.placeholder = mask.placeholder;
-      inp.inputMode = mask.mode;
-      inp.maxLength = mask.placeholder.length;
-      inp.oninput = () => { inp.value = formatDigits(inp.value, row.type); };
-    }
-    row.input = inp;
-  } else {
-    li.className = `er-item level-${row.level}`;
-    li.innerHTML = `<label><input type="checkbox"><span class="label"></span><span class="ask"></span><span class="tf">FALSE</span></label>`;
-    li.querySelector(".label").textContent = row.label;
-    li.querySelector(".ask").textContent = row.ask || "";
-    const cb = li.querySelector("input");
-    const tf = li.querySelector(".tf");
-    cb.onchange = () => {
-      tf.textContent = cb.checked ? "TRUE" : "FALSE";
-      tf.classList.toggle("true", cb.checked);
-      updateRows();
-    };
-    row.cb = cb;
-  }
-  erItemsEl.appendChild(li);
-});
+// // Flatten the list into rows: section headings, group headings and items
+// // (level 1 = item, level 2 = sub-item). Each item row keeps its checkbox.
+// const erRows = [];
+// ER_LIST.forEach((s) => {
+//   const sec = { kind: "section", label: s.section, red: s.red, collapsible: s.collapsible, collapsed: !!s.collapsible };
+//   erRows.push(sec);
+//   const push = (row) => { row.section = sec; erRows.push(row); };
+//   s.groups.forEach((g) => {
+//     push({ kind: "group", label: g.name || "" });
+//     g.items.forEach((it) => {
+//       const item = typeof it === "string" ? { label: it } : it;
+//       const parent = { kind: "item", label: item.label, level: 1, type: item.type, ask: item.ask };
+//       push(parent);
+//       (item.sub || []).forEach((sub) => {
+//         const si = typeof sub === "string" ? { label: sub } : sub;
+//         push({ kind: "item", label: si.label, level: 2, type: si.type,
+//           showIfFalse: item.subWhenFalse ? parent : null });
+//       });
+//     });
+//   });
+// });
 
-// show / hide rows: closed sections hide everything in them, and sub-items
-// that only apply while their parent is FALSE hide when it is TRUE (Subscriber is Self)
-function updateRows() {
-  erRows.forEach((r) => {
-    if (r.kind === "section") {
-      r.li.classList.toggle("open", !r.collapsed);
-      r.li.setAttribute("aria-expanded", !r.collapsed);
-      return;
-    }
-    r.li.hidden = (r.section && r.section.collapsed) || (r.showIfFalse ? r.showIfFalse.cb.checked : false);
-  });
-}
-const erChecks = () => erRows.filter((r) => r.cb).map((r) => r.cb);
-const erFields = () => erRows.filter((r) => r.input).map((r) => r.input);
-const erSelects = () => erRows.filter((r) => r.select).map((r) => r.select);
+// // draw the rows: headings, fill-in fields, and checkboxes that read TRUE / FALSE
+// const INLINE_TYPES = ["date", "phone", "ssn"];
+// erRows.forEach((row) => {
+//   const li = document.createElement("li");
+//   row.li = li;
+//   if (row.kind === "group" && !row.label) return; // unnamed group: no heading
+//   if (row.kind === "section" && row.collapsible) {
+//     // click (or Enter / Space) to open or close this section
+//     li.className = `er-section collapsible${row.red ? " red" : ""}`;
+//     li.innerHTML = `<span class="chev">▸</span><span></span>`;
+//     li.lastChild.textContent = row.label;
+//     li.tabIndex = 0;
+//     li.setAttribute("role", "button");
+//     const toggle = () => { row.collapsed = !row.collapsed; updateRows(); };
+//     li.onclick = toggle;
+//     li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+//   } else if (row.kind !== "item") {
+//     li.className = `er-${row.kind}${row.red ? " red" : ""}`;
+//     li.textContent = row.label;
+//   } else if (row.type === "heading") {
+//     // label only; its sub-items sit under it
+//     li.className = `er-item er-heading level-${row.level}`;
+//     li.textContent = row.label;
+//   } else if (row.type === "employment") {
+//     // Full / Part dropdown + text
+//     li.className = `er-item er-field level-${row.level}`;
+//     li.innerHTML = `<label><span class="label"></span><span class="er-pair"><select><option value="">—</option><option>Full</option><option>Part</option></select><input type="text" placeholder="Employer"></span></label>`;
+//     li.querySelector(".label").textContent = row.label;
+//     row.select = li.querySelector("select");
+//     row.input = li.querySelector("input");
+//   } else if (row.type) {
+//     // fill-in field (text / date / phone / ssn)
+//     li.className = `er-item er-field level-${row.level}${INLINE_TYPES.includes(row.type) ? " er-inline" : ""}`;
+//     li.innerHTML = `<label><span class="label"></span><input type="text"></label>`;
+//     li.querySelector(".label").textContent = row.label;
+//     const inp = li.querySelector("input");
+//     const mask = MASKS[row.type];
+//     if (mask) {
+//       inp.placeholder = mask.placeholder;
+//       inp.inputMode = mask.mode;
+//       inp.maxLength = mask.placeholder.length;
+//       inp.oninput = () => { inp.value = formatDigits(inp.value, row.type); };
+//     }
+//     row.input = inp;
+//   } else {
+//     li.className = `er-item level-${row.level}`;
+//     li.innerHTML = `<label><input type="checkbox"><span class="label"></span><span class="ask"></span><span class="tf">FALSE</span></label>`;
+//     li.querySelector(".label").textContent = row.label;
+//     li.querySelector(".ask").textContent = row.ask || "";
+//     const cb = li.querySelector("input");
+//     const tf = li.querySelector(".tf");
+//     cb.onchange = () => {
+//       tf.textContent = cb.checked ? "TRUE" : "FALSE";
+//       tf.classList.toggle("true", cb.checked);
+//       updateRows();
+//     };
+//     row.cb = cb;
+//   }
+//   erItemsEl.appendChild(li);
+// });
 
-function clearER() {
-  erChecks().forEach((cb) => { cb.checked = false; cb.onchange(); });
-  erFields().forEach((inp) => { inp.value = ""; });
-  erSelects().forEach((sel) => { sel.value = ""; });
-  erDate.value = todayISO();
-  erRows.forEach((r) => { if (r.collapsible) r.collapsed = true; }); // back to closed
-  updateRows();
-  // initials are kept (they are the only ER field that is saved)
-}
+// // show / hide rows: closed sections hide everything in them, and sub-items
+// // that only apply while their parent is FALSE hide when it is TRUE (Subscriber is Self)
+// function updateRows() {
+//   erRows.forEach((r) => {
+//     if (r.kind === "section") {
+//       r.li.classList.toggle("open", !r.collapsed);
+//       r.li.setAttribute("aria-expanded", !r.collapsed);
+//       return;
+//     }
+//     r.li.hidden = (r.section && r.section.collapsed) || (r.showIfFalse ? r.showIfFalse.cb.checked : false);
+//   });
+// }
+// const erChecks = () => erRows.filter((r) => r.cb).map((r) => r.cb);
+// const erFields = () => erRows.filter((r) => r.input).map((r) => r.input);
+// const erSelects = () => erRows.filter((r) => r.select).map((r) => r.select);
 
-// fill the print-only sheet from the form
-function buildPrintSheet() {
-  const [y, m, d] = (erDate.value || todayISO()).split("-").map(Number);
-  const dateText = new Date(y, m - 1, d).toLocaleDateString();
-  const line = (label, value, cls = "") => {
-    const row = document.createElement("div");
-    row.className = `ps-row ${cls}`;
-    row.innerHTML = `<span class="ps-label"></span><span class="ps-value"></span>`;
-    row.querySelector(".ps-label").textContent = label;
-    row.querySelector(".ps-value").textContent = value;
-    return row;
-  };
-  printSheet.innerHTML = `<h1>ER</h1><p class="ps-sub">Registration Action Survey</p>`;
-  printSheet.append(line("Date:", dateText));
-  const items = document.createElement("div");
-  items.className = "ps-items";
-  // each section: a heading, then its groups in two columns (a group never splits)
-  let body, grp;
-  erRows.forEach((row) => {
-    if (row.kind === "section") {
-      const h = document.createElement("div");
-      h.className = "ps-section";
-      h.textContent = row.label;
-      body = document.createElement("div");
-      body.className = "ps-sec-body";
-      items.append(h, body);
-    } else if (row.kind === "group") {
-      grp = document.createElement("div");
-      grp.className = "ps-grp";
-      if (row.label) {
-        const h = document.createElement("div");
-        h.className = "ps-group";
-        h.textContent = row.label;
-        grp.append(h);
-      }
-      body.append(grp);
-    } else if (row.showIfFalse && row.showIfFalse.cb.checked) {
-      // hidden sub-item (e.g. Subscriber is Self): not printed
-    } else if (row.type === "heading") {
-      grp.append(line(row.label, "", `ps-item ps-head level-${row.level}`));
-    } else if (row.select) {
-      const v = [row.select.value, row.input.value.trim()].filter(Boolean).join(" – ");
-      grp.append(line(row.label, v, `ps-item ps-field level-${row.level}`));
-    } else if (row.input) {
-      grp.append(line(row.label, row.input.value.trim(), `ps-item ps-field level-${row.level}`));
-    } else {
-      const label = row.ask ? `${row.label} – ${row.ask}` : row.label;
-      grp.append(line(label, row.cb.checked ? "TRUE" : "FALSE", `ps-item level-${row.level}`));
-    }
-  });
-  printSheet.append(items, line("Initials:", erInitials.value.trim()));
-  printSheet.insertAdjacentHTML("beforeend",
-    `<div class="ps-sig"><div class="ps-sig-line"></div><div class="ps-sig-label">Signature</div></div>`);
-}
+// function clearER() {
+//   erChecks().forEach((cb) => { cb.checked = false; cb.onchange(); });
+//   erFields().forEach((inp) => { inp.value = ""; });
+//   erSelects().forEach((sel) => { sel.value = ""; });
+//   erDate.value = todayISO();
+//   erRows.forEach((r) => { if (r.collapsible) r.collapsed = true; }); // back to closed
+//   updateRows();
+//   // initials are kept (they are the only ER field that is saved)
+// }
 
-document.getElementById("er-print").addEventListener("click", () => {
-  buildPrintSheet();
-  document.body.classList.add("print-er");
-  window.print();
-});
-window.addEventListener("afterprint", () => document.body.classList.remove("print-er"));
-document.getElementById("er-clear").addEventListener("click", clearER);
-// ER initials are saved; first time, they start from the Checklist initials
-erInitials.value = load("er_initials", load("initials", ""));
-erInitials.addEventListener("input", () => save("er_initials", erInitials.value.trim()));
-clearER();
+// // fill the print-only sheet from the form
+// function buildPrintSheet() {
+//   const [y, m, d] = (erDate.value || todayISO()).split("-").map(Number);
+//   const dateText = new Date(y, m - 1, d).toLocaleDateString();
+//   const line = (label, value, cls = "") => {
+//     const row = document.createElement("div");
+//     row.className = `ps-row ${cls}`;
+//     row.innerHTML = `<span class="ps-label"></span><span class="ps-value"></span>`;
+//     row.querySelector(".ps-label").textContent = label;
+//     row.querySelector(".ps-value").textContent = value;
+//     return row;
+//   };
+//   printSheet.innerHTML = `<h1>ER</h1><p class="ps-sub">Registration Action Survey</p>`;
+//   printSheet.append(line("Date:", dateText));
+//   const items = document.createElement("div");
+//   items.className = "ps-items";
+//   // each section: a heading, then its groups in two columns (a group never splits)
+//   let body, grp;
+//   erRows.forEach((row) => {
+//     if (row.kind === "section") {
+//       const h = document.createElement("div");
+//       h.className = "ps-section";
+//       h.textContent = row.label;
+//       body = document.createElement("div");
+//       body.className = "ps-sec-body";
+//       items.append(h, body);
+//     } else if (row.kind === "group") {
+//       grp = document.createElement("div");
+//       grp.className = "ps-grp";
+//       if (row.label) {
+//         const h = document.createElement("div");
+//         h.className = "ps-group";
+//         h.textContent = row.label;
+//         grp.append(h);
+//       }
+//       body.append(grp);
+//     } else if (row.showIfFalse && row.showIfFalse.cb.checked) {
+//       // hidden sub-item (e.g. Subscriber is Self): not printed
+//     } else if (row.type === "heading") {
+//       grp.append(line(row.label, "", `ps-item ps-head level-${row.level}`));
+//     } else if (row.select) {
+//       const v = [row.select.value, row.input.value.trim()].filter(Boolean).join(" – ");
+//       grp.append(line(row.label, v, `ps-item ps-field level-${row.level}`));
+//     } else if (row.input) {
+//       grp.append(line(row.label, row.input.value.trim(), `ps-item ps-field level-${row.level}`));
+//     } else {
+//       const label = row.ask ? `${row.label} – ${row.ask}` : row.label;
+//       grp.append(line(label, row.cb.checked ? "TRUE" : "FALSE", `ps-item level-${row.level}`));
+//     }
+//   });
+//   printSheet.append(items, line("Initials:", erInitials.value.trim()));
+//   printSheet.insertAdjacentHTML("beforeend",
+//     `<div class="ps-sig"><div class="ps-sig-line"></div><div class="ps-sig-label">Signature</div></div>`);
+// }
+
+// document.getElementById("er-print").addEventListener("click", () => {
+//   buildPrintSheet();
+//   document.body.classList.add("print-er");
+//   window.print();
+// });
+// window.addEventListener("afterprint", () => document.body.classList.remove("print-er"));
+// document.getElementById("er-clear").addEventListener("click", clearER);
+// // ER initials are saved; first time, they start from the Checklist initials
+// erInitials.value = load("er_initials", load("initials", ""));
+// erInitials.addEventListener("input", () => save("er_initials", erInitials.value.trim()));
+// clearER();
 
 // ---------- tabs ----------
 const tabs = document.querySelectorAll(".tab");
