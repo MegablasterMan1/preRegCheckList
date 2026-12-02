@@ -5,10 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RAS</title>
   <!-- Registration Action Survey -->
+
+  <!--
+   Hello everyone looking at this code. I am Troy Johnson. I love the color Red, Dogs, and Video games.
+   Anyways, I hope this tool helps! Please let me know what you think.
+  -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
+    <div class="toolbar">
+      <div class="hidden-wrap">
+        <button type="button" id="hidden-btn" class="dots-btn" aria-label="Hidden items">&#8943;</button>
+        <div id="hidden-menu" class="hidden-menu" hidden></div>
+      </div>
+    </div>
     <header class="title">
       <h1>Registration Action Survey</h1>
       <p class="byline">A Mega Tech &amp; Software Product</p>
@@ -30,10 +41,14 @@
       <input id="note" type="text" placeholder="Type anything extra…">
     </label>
 
-    <label class="field small">
-      Initials
-      <input id="initials" type="text" maxlength="5" placeholder="TJ">
-    </label>
+    <div class="field small">
+      <label for="initials">Initials</label>
+      <div class="initials-row">
+        <input id="initials" type="text" maxlength="5" placeholder="TJ">
+        <button type="button" id="side-front" class="side-btn" title="Front: initials go before the items">&larr;</button>
+        <button type="button" id="side-back" class="side-btn" title="Back: initials go after the items">&rarr;</button>
+      </div>
+    </div>
 
     <section class="output">
       <h2>Output</h2>
