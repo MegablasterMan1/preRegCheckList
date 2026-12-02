@@ -374,6 +374,183 @@ document.getElementById("add").addEventListener("click", addBox);
   el.addEventListener("keydown", (e) => { if (e.key === "Enter") addBox(); })
 );
 
+// ---------- ER form ----------
+// Answers live only on the page: nothing here is saved, so closing
+// or reloading the page clears them.
+// ER list: sections -> groups -> items. An item can have sub-items.
+// Items are TRUE/FALSE checkboxes, unless they have a `type`:
+//   text = free text, date = ##/##/####, phone = ###-###-####
+const ER_LIST = [
+  { section: "Bare Minimum to Get a Claim Paid", groups: [
+    { name: "Patient Information", items: [
+      { label: "Legal Name", type: "text" },
+      { label: "Date of Birth", type: "date" },
+      { label: "Phone Number", type: "phone" },
+      { label: "Address", type: "text" },
+    ] },
+    { items: ["Guarantor Information (Minor)", "Insurance (Card)"] },
+  ] },
+  { section: "Information Needed for Elective Visit", groups: [
+    { name: "Patient Information", items: [
+      "Legal Name", "Date of Birth", "Address", "Social Security Number",
+      "Phone Number", "Email Address", "Language", "Marital Status", "Religious Preference",
+      "Ethnicity", "Emergency Contact", "Employment", "Primary Care Physician",
+    ] },
+    { name: "Insurance", items: [
+      "Copy of Card",
+      { label: "Subscriber Information", sub: ["Name", "Date of Birth", "Employer"] },
+    ] },
+    { name: "Minors", items: [
+      { label: "Legal Guardian (Guarantor)", sub: ["Name", "Date of Birth", "Employer"] },
+    ] },
+    { name: "Forms", items: [
+      { label: "Auth for TX/Facesheet", sub: ["Signature"] },
+      "SWHC Notice of Privacy", "Rights", "NSA", "Self-Pay Form (if needed)",
+    ] },
+    { name: "HAR Information", items: [
+      "Point of Origin", "Private Encounter", "Accident Related", "ID Checked", "Notify PCP", "UB Code",
+    ] },
+  ] },
+];
+const erDate = document.getElementById("er-date");
+const erInitials = document.getElementById("er-initials");
+const erItemsEl = document.getElementById("er-items");
+const printSheet = document.getElementById("print-sheet");
+
+// today's date in the yyyy-mm-dd form a date field uses
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// keep only digits and add the separators: date ##/##/####, phone ###-###-####
+function formatDigits(value, type) {
+  const d = value.replace(/\D/g, "");
+  if (type === "date") {
+    const x = d.slice(0, 8);
+    return [x.slice(0, 2), x.slice(2, 4), x.slice(4)].filter(Boolean).join("/");
+  }
+  const x = d.slice(0, 10);
+  return [x.slice(0, 3), x.slice(3, 6), x.slice(6)].filter(Boolean).join("-");
+}
+
+// Flatten the list into rows: section headings, group headings and items
+// (level 1 = item, level 2 = sub-item). Each item row keeps its checkbox.
+const erRows = [];
+ER_LIST.forEach((s) => {
+  erRows.push({ kind: "section", label: s.section });
+  s.groups.forEach((g) => {
+    erRows.push({ kind: "group", label: g.name || "" });
+    g.items.forEach((it) => {
+      const item = typeof it === "string" ? { label: it } : it;
+      erRows.push({ kind: "item", label: item.label, level: 1, type: item.type });
+      (item.sub || []).forEach((sub) => erRows.push({ kind: "item", label: sub, level: 2 }));
+    });
+  });
+});
+
+// draw the rows: headings, and checkboxes that read TRUE when checked, FALSE when not
+erRows.forEach((row) => {
+  const li = document.createElement("li");
+  if (row.kind === "group" && !row.label) return; // unnamed group: no heading
+  if (row.kind !== "item") {
+    li.className = `er-${row.kind}`;
+    li.textContent = row.label;
+  } else if (row.type) {
+    // fill-in field (text / date / phone)
+    li.className = `er-item er-field level-${row.level}${row.type === "date" || row.type === "phone" ? " er-inline" : ""}`;
+    li.innerHTML = `<label><span class="label"></span><input type="text"></label>`;
+    li.querySelector(".label").textContent = row.label;
+    const inp = li.querySelector("input");
+    if (row.type === "date") { inp.placeholder = "MM/DD/YYYY"; inp.inputMode = "numeric"; inp.maxLength = 10; }
+    if (row.type === "phone") { inp.placeholder = "###-###-####"; inp.inputMode = "tel"; inp.maxLength = 12; }
+    if (row.type === "date" || row.type === "phone") {
+      inp.oninput = () => { inp.value = formatDigits(inp.value, row.type); };
+    }
+    row.input = inp;
+  } else {
+    li.className = `er-item level-${row.level}`;
+    li.innerHTML = `<label><input type="checkbox"><span class="label"></span><span class="tf">FALSE</span></label>`;
+    li.querySelector(".label").textContent = row.label;
+    const cb = li.querySelector("input");
+    const tf = li.querySelector(".tf");
+    cb.onchange = () => {
+      tf.textContent = cb.checked ? "TRUE" : "FALSE";
+      tf.classList.toggle("true", cb.checked);
+    };
+    row.cb = cb;
+  }
+  erItemsEl.appendChild(li);
+});
+const erChecks = () => erRows.filter((r) => r.cb).map((r) => r.cb);
+const erFields = () => erRows.filter((r) => r.input).map((r) => r.input);
+
+function clearER() {
+  erChecks().forEach((cb) => { cb.checked = false; cb.onchange(); });
+  erFields().forEach((inp) => { inp.value = ""; });
+  erDate.value = todayISO();
+  // initials are kept (they are the only ER field that is saved)
+}
+
+// fill the print-only sheet from the form
+function buildPrintSheet() {
+  const [y, m, d] = (erDate.value || todayISO()).split("-").map(Number);
+  const dateText = new Date(y, m - 1, d).toLocaleDateString();
+  const line = (label, value, cls = "") => {
+    const row = document.createElement("div");
+    row.className = `ps-row ${cls}`;
+    row.innerHTML = `<span class="ps-label"></span><span class="ps-value"></span>`;
+    row.querySelector(".ps-label").textContent = label;
+    row.querySelector(".ps-value").textContent = value;
+    return row;
+  };
+  printSheet.innerHTML = `<h1>ER</h1><p class="ps-sub">Registration Action Survey</p>`;
+  printSheet.append(line("Date:", dateText));
+  const items = document.createElement("div");
+  items.className = "ps-items";
+  // each section: a heading, then its groups in two columns (a group never splits)
+  let body, grp;
+  erRows.forEach((row) => {
+    if (row.kind === "section") {
+      const h = document.createElement("div");
+      h.className = "ps-section";
+      h.textContent = row.label;
+      body = document.createElement("div");
+      body.className = "ps-sec-body";
+      items.append(h, body);
+    } else if (row.kind === "group") {
+      grp = document.createElement("div");
+      grp.className = "ps-grp";
+      if (row.label) {
+        const h = document.createElement("div");
+        h.className = "ps-group";
+        h.textContent = row.label;
+        grp.append(h);
+      }
+      body.append(grp);
+    } else {
+      grp.append(row.input
+        ? line(row.label, row.input.value.trim(), `ps-item ps-field level-${row.level}`)
+        : line(row.label, row.cb.checked ? "TRUE" : "FALSE", `ps-item level-${row.level}`));
+    }
+  });
+  printSheet.append(items, line("Initials:", erInitials.value.trim()));
+  printSheet.insertAdjacentHTML("beforeend",
+    `<div class="ps-sig"><div class="ps-sig-line"></div><div class="ps-sig-label">Signature</div></div>`);
+}
+
+document.getElementById("er-print").addEventListener("click", () => {
+  buildPrintSheet();
+  document.body.classList.add("print-er");
+  window.print();
+});
+window.addEventListener("afterprint", () => document.body.classList.remove("print-er"));
+document.getElementById("er-clear").addEventListener("click", clearER);
+// ER initials are saved; first time, they start from the Checklist initials
+erInitials.value = load("er_initials", load("initials", ""));
+erInitials.addEventListener("input", () => save("er_initials", erInitials.value.trim()));
+clearER();
+
 // ---------- tabs ----------
 const tabs = document.querySelectorAll(".tab");
 function showTab(name) {

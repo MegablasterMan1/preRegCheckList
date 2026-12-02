@@ -27,7 +27,7 @@
 
     <nav class="tabs" role="tablist">
       <button type="button" class="tab" role="tab" data-tab="checklist">Checklist</button>
-      <button type="button" class="tab" role="tab" data-tab="page2">Page 2</button>
+      <button type="button" class="tab" role="tab" data-tab="er">ER</button>
     </nav>
 
     <div id="tab-checklist" class="tab-panel" role="tabpanel">
@@ -72,10 +72,28 @@
     </section>
     </div>
 
-    <div id="tab-page2" class="tab-panel" role="tabpanel" hidden>
-      <p class="placeholder">New page coming soon.</p>
+    <div id="tab-er" class="tab-panel" role="tabpanel" hidden>
+      <ul id="er-items" class="er-items"></ul>
+
+      <div class="er-row">
+        <label class="field">
+          Date
+          <input id="er-date" type="date">
+        </label>
+        <label class="field small">
+          Initials
+          <input id="er-initials" type="text" maxlength="5" placeholder="TJ">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="er-print" class="icon-btn" title="Print">Print</button>
+        <button id="er-clear" class="secondary">Clear</button>
+      </div>
     </div>
   </main>
+
+  <div id="print-sheet" class="print-sheet"></div>
   <script src="app.js"></script>
 </body>
 </html>
